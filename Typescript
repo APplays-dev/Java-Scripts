@@ -1,0 +1,67 @@
+// ==========================================
+// Handy & Niche JavaScript Notes & Snippets
+// ==========================================
+
+// 1. Optional Chaining (?.) & Nullish Coalescing (??)
+// Safely access nested properties; ?? only falls back on null/undefined
+const user = { profile: { name: "Alex", score: 0 } };
+const city = user?.address?.city ?? "Unknown";
+const score = user?.profile?.score ?? 100; // 0
+
+// 2. Destructuring with Renaming & Defaults
+const config = { timeout: 3000, retries: undefined };
+const { timeout: requestTimeout = 5000, retries = 3, mode = "cors" } = config;
+
+// 3. Array Deduplication with Set
+const nums = [1, 2, 2, 3, 4, 4, 5];
+const uniqueNums = [...new Set(nums)]; // [1, 2, 3, 4, 5]
+
+// 4. Grouping Items with Object.groupBy()
+const items = [
+  { name: "Apple", type: "fruit" },
+  { name: "Carrot", type: "veg" },
+  { name: "Banana", type: "fruit" }
+];
+const grouped = Object.groupBy(items, (item) => item.type);
+
+// 5. Deep Cloning with structuredClone()
+// Supports nested objects, arrays, Dates, Maps, Sets, and circular refs
+const original = { date: new Date(), nested: { a: 1 } };
+const copy = structuredClone(original);
+
+// 6. Intl Formatting (Currency & Relative Time)
+const price = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD"
+}).format(1234.5); // "$1,234.50"
+
+const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const yesterday = rtf.format(-1, "day"); // "yesterday"
+
+// 7. Resilient Async Calls with Promise.allSettled()
+async function fetchAll(urls) {
+  const results = await Promise.allSettled(urls.map((u) => fetch(u)));
+  const succeeded = results.filter((r) => r.status === "fulfilled");
+  const failed = results.filter((r) => r.status === "rejected");
+  return { succeeded, failed };
+}
+
+// 8. Debounce & Throttle Utilities
+function debounce(fn, delay = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+function throttle(fn, limit = 300) {
+  let inThrottle = false;
+  return (...args) => {
+    if (!inThrottle) {
+      fn(...args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+}
